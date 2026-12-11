@@ -1,0 +1,6 @@
+{
+  "name": "Hai chiều — Dịch Trực Tiếp Việt · Anh · Trung",
+  "description": "Ứng dụng Web dịch ngôn ngữ hai chiều trực tiếp theo thời gian thực giữa Tiếng Việt, Tiếng Anh và Tiếng Trung.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

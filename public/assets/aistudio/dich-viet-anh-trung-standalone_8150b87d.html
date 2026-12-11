@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hai chiều — Dịch Trực Tiếp Việt · Anh · Trung</title>
+  <meta name="description" content="Ứng dụng Web dịch ngôn ngữ hai chiều trực tiếp theo thời gian thực giữa Tiếng Việt, Tiếng Anh và Tiếng Trung." />
+  <style>
+/* ==========================================================================
+   Hai Chiều — Live Bidirectional Translator Web App (VI ⇄ EN ⇄ ZH)
+   Clean Soft-Cream Minimalist Interface inspired by User Reference Design
+   ========================================================================== */
+
+:root {
+  --bg-outer: #EFECE7;
+  --bg-app: #F8F7F4;
+  --bg-pill: #FFFFFF;
+  --bg-muted-circle: #EAE9E5;
+  --bg-active-tab: #F3F2F7;
+  --bg-sheet: #FFFFFF;
+  --bg-backdrop: rgba(20, 20, 22, 0.34);
+
+  --ink-primary: #161618;
+  --ink-secondary: #68686E;
+  --ink-tertiary: #96969C;
+  --ink-coral: #E06B46;
+  --ink-coral-strong: #D95732;
+  --ink-pinyin: #9A6D5E;
+
+  --accent-orange-start: #FF8238;
+  --accent-orange-end: #EE5637;
+  --accent-stop-red: #EB4045;
+
+  --border-soft: rgba(22, 22, 24, 0.06);
+  --shadow-pill:
+    0 2px 10px rgba(20, 20, 24, 0.055),
+    0 1px 2px rgba(20, 20, 24, 0.035);
+  --shadow-floating:
+    0 6px 24px rgba(20, 20, 24, 0.08),
+    0 2px 6px rgba(20, 20, 24, 0.04);
+  --shadow-mic:
+    0 10px 28px rgba(238, 86, 55, 0.26),
+    0 2px 8px rgba(20, 20, 24, 0.06);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --transition-fast: 160ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-smooth: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --bg-outer: #0E0F12;
+  --bg-app: #16171B;
+  --bg-pill: #22242A;
+  --bg-muted-circle: #2E3139;
+  --bg-active-tab: #2C2F37;
+  --bg-sheet: #1F2127;
+  --bg-backdrop: rgba(0, 0, 0, 0.58);
+
+  --ink-primary: #F3F3F5;
+  --ink-secondary: #9E9EA8;
+  --ink-tertiary: #6E6E78;
+  --ink-coral: #F2825F;
+  --ink-coral-strong: #FF9472;
+  --ink-pinyin: #C79A8B;
+
+  --border-soft: rgba(255, 255, 255, 0.08);
+  --shadow-pill: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --shadow-floating: 0 8px 28px rgba(0, 0, 0, 0.42);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--bg-outer);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, select, input, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Centered Mobile-First App Viewport on Desktop, Edge-to-Edge on Mobile */
+.viewport-wrap {
+  height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.app-frame {
+  width: 100%;
+  max-width: 520px;
+  height: 100dvh;
+  background-color: var(--bg-app);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: background-color var(--transition-smooth);
+}
+
+@media (min-width: 600px) {
+  .viewport-wrap {
+    padding: 16px;
+  }
+
+  .app-frame {
+    height: calc(100dvh - 32px);
+    max-height: 880px;
+    min-height: 0;
+    border-radius: 32px;
+    box-shadow: 0 18px 50px rgba(20, 20, 24, 0.1), 0 1px 3px rgba(20, 20, 24, 0.06);
+    border: 1px solid var(--border-soft);
+  }
+
+  .app-frame.is-wide {
+    max-width: 780px;
+  }
+}
+
+/* ==========================================================================
+   TOP NAVIGATION BAR (Adapts between Home "Hai chiều" & Active "VI ⇄ ZH")
+   ========================================================================== */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 10px;
+  gap: 12px;
+  z-index: 10;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.circle-pill-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-pill);
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink-primary);
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.circle-pill-btn:hover {
+  transform: translateY(-1px);
+}
+
+.circle-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.home-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+/* Compact Center Pair Capsule (Active Session Mode: "VI  ⇄  ZH") */
+.compact-pair-pill {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.88rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.pair-code-btn {
+  padding: 4px 7px;
+  border-radius: 8px;
+  color: var(--ink-secondary);
+  font-weight: 650;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+  position: relative;
+}
+
+.pair-code-btn.is-listening-lang {
+  color: var(--ink-primary);
+}
+
+.pair-code-btn.is-listening-lang::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 2.5px;
+  border-radius: 2px;
+  background-color: var(--ink-coral);
+}
+
+.compact-swap-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink-primary);
+  transition: transform var(--transition-fast);
+}
+
+.compact-swap-btn:hover {
+  transform: scale(1.1);
+}
+
+/* Right Action Capsule (Sparkle Pinyin Toggle + Settings Sliders) */
+.right-action-pill {
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pill-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink-primary);
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.pill-icon-btn:hover {
+  background-color: var(--bg-active-tab);
+}
+
+.pill-icon-btn.sparkle-btn {
+  color: var(--ink-coral);
+}
+
+.pill-icon-btn.sparkle-btn.is-off {
+  color: var(--ink-tertiary);
+  opacity: 0.65;
+}
+
+/* ==========================================================================
+   FULL LANGUAGE PILL BAR (Home Screen: [ Tiếng Trung (Giản thể) ] ⇄ [ Tiếng Việt ])
+   ========================================================================== */
+.lang-selector-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 20px 12px;
+}
+
+.lang-pill-box {
+  height: 46px;
+  border-radius: 999px;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  position: relative;
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.lang-pill-box:focus-within {
+  box-shadow: 0 0 0 2px var(--ink-coral), var(--shadow-pill);
+}
+
+.lang-pill-select {
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  text-align: center;
+  text-align-last: center;
+  font-size: 0.92rem;
+  font-weight: 560;
+  color: var(--ink-primary);
+  cursor: pointer;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swap-mid-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-primary);
+  transition: transform var(--transition-smooth), background-color var(--transition-fast);
+}
+
+.swap-mid-btn:hover {
+  background-color: var(--bg-muted-circle);
+}
+
+.swap-mid-btn:active {
+  transform: rotate(180deg);
+}
+
+/* ==========================================================================
+   HOME IDLE STATE (Mascot Illustration + "Dịch trực tiếp" + Orange Mic)
+   ========================================================================== */
+.home-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 28px 16px;
+  text-align: center;
+}
+
+.mascot-wrap {
+  width: 188px;
+  height: 170px;
+  margin-bottom: 14px;
+  display: grid;
+  place-items: center;
+  animation: gentleFloat 4s ease-in-out infinite;
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.home-heading {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+}
+
+.home-desc {
+  margin: 0;
+  max-width: 330px;
+  font-size: 0.87rem;
+  line-height: 1.52;
+  color: var(--ink-secondary);
+}
+
+.home-quick-chips {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  max-width: 380px;
+}
+
+.mini-sample-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-pill);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.mini-sample-pill:hover {
+  color: var(--ink-coral-strong);
+  transform: translateY(-1px);
+}
+
+/* Bottom Home Controls (Big Orange Mic + "Chạm để bắt đầu" + Dịch/Phụ đề Pill) */
+.home-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 20px 24px;
+  gap: 10px;
+}
+
+.mic-launch-ring {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-mic);
+  display: grid;
+  place-items: center;
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+}
+
+.mic-launch-ring:hover {
+  transform: scale(1.05);
+}
+
+.mic-launch-ring:active {
+  transform: scale(0.96);
+}
+
+.mic-launch-core {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--accent-orange-start), var(--accent-orange-end));
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+}
+
+.mic-caption-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  margin-bottom: 8px;
+}
+
+.text-start-link {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-coral);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-pill);
+}
+
+.text-start-link:hover {
+  color: var(--ink-coral-strong);
+}
+
+/* Bottom Mode Tab Capsule: [ Dịch | Phụ đề ] */
+.bottom-nav-pill {
+  width: 244px;
+  height: 58px;
+  padding: 5px;
+  border-radius: 999px;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-floating);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.nav-tab-btn {
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-weight: 560;
+  color: var(--ink-primary);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-tab-btn.is-active {
+  background-color: var(--bg-active-tab);
+  color: var(--ink-coral-strong);
+}
+
+/* ==========================================================================
+   ACTIVE STREAM VIEW (Matches Screenshots 1 & 2: Clean Bilingual Transcript!)
+   ========================================================================== */
+.stream-stage {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  scroll-behavior: smooth;
+}
+
+.utterance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  animation: fadeSlideUp 200ms ease-out;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.utterance-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.81rem;
+  font-weight: 550;
+  color: var(--ink-secondary);
+}
+
+.utterance-meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.utterance-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.65;
+  transition: opacity var(--transition-fast);
+}
+
+.utterance-item:hover .utterance-actions {
+  opacity: 1;
+}
+
+.mini-icon-action {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+}
+
+.mini-icon-action:hover {
+  background-color: var(--bg-muted-circle);
+  color: var(--ink-primary);
+}
+
+.utterance-original {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  font-weight: 460;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.utterance-translated {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  font-weight: 480;
+  color: var(--ink-coral);
+  word-break: break-word;
+}
+
+.app-frame.font-large .utterance-original,
+.app-frame.font-large .utterance-translated {
+  font-size: 1.32rem;
+}
+
+.utterance-pinyin {
+  margin: 1px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--ink-pinyin);
+}
+
+/* Live Listening Indicator Row ("ılı Đang lắng nghe...") */
+.listening-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-secondary);
+  font-size: 1.02rem;
+  padding: 4px 0;
+}
+
+.wave-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 18px;
+}
+
+.wave-bars span {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background-color: var(--ink-secondary);
+  animation: waveBounce 1.1s ease-in-out infinite;
+}
+
+.wave-bars span:nth-child(1) { height: 7px; animation-delay: 0s; }
+.wave-bars span:nth-child(2) { height: 15px; animation-delay: 0.15s; }
+.wave-bars span:nth-child(3) { height: 10px; animation-delay: 0.3s; }
+.wave-bars span:nth-child(4) { height: 16px; animation-delay: 0.45s; }
+.wave-bars span:nth-child(5) { height: 8px; animation-delay: 0.6s; }
+
+.listening-row.is-paused .wave-bars span {
+  animation: none;
+  height: 6px;
+  opacity: 0.45;
+}
+
+@keyframes waveBounce {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1.15); }
+}
+
+/* ==========================================================================
+   SUBTITLE / SPLIT CARD MODE ("Phụ đề" Tab)
+   ========================================================================== */
+.subtitle-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 20px 150px;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.subtitle-pane {
+  flex: 1;
+  min-height: 170px;
+  background-color: var(--bg-pill);
+  border-radius: 24px;
+  box-shadow: var(--shadow-pill);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1.5px solid transparent;
+  transition: border-color var(--transition-fast);
+}
+
+.subtitle-pane.is-active-pane {
+  border-color: var(--ink-coral);
+}
+
+.subtitle-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--ink-secondary);
+}
+
+.subtitle-textarea {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.subtitle-pane.is-target-pane .subtitle-textarea {
+  color: var(--ink-coral);
+}
+
+.subtitle-textarea::placeholder {
+  color: var(--ink-tertiary);
+}
+
+/* ==========================================================================
+   BOTTOM FLOATING CONTROL DOCK (Matches Screenshots 1 & 2!)
+   [ 🔊/🔇 | ⏸ | ⏹ (Red) ]   +   ( Keyboard / Quick Assistant Circle )
+   ========================================================================== */
+.session-dock-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 20px 22px;
+  background: linear-gradient(to top, var(--bg-app) 68%, rgba(248, 247, 244, 0));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 15;
+}
+
+[data-theme="dark"] .session-dock-wrap {
+  background: linear-gradient(to top, var(--bg-app) 68%, rgba(22, 23, 27, 0));
+}
+
+/* Slide-up Quick Keyboard Composer inside Active Session */
+.quick-composer {
+  width: 100%;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-floating);
+  border-radius: 20px;
+  padding: 8px 10px 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-soft);
+}
+
+.quick-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+  padding: 6px 0;
+}
+
+.quick-input::placeholder {
+  color: var(--ink-tertiary);
+}
+
+.quick-send-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--accent-orange-start), var(--accent-orange-end));
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.dock-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.control-capsule {
+  height: 62px;
+  padding: 0 12px 0 18px;
+  border-radius: 999px;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-floating);
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dock-mute-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-primary);
+}
+
+.dock-pause-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--bg-muted-circle);
+  color: var(--ink-primary);
+  display: grid;
+  place-items: center;
+  transition: transform var(--transition-fast);
+}
+
+.dock-pause-btn:active {
+  transform: scale(0.94);
+}
+
+.dock-stop-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-color: var(--accent-stop-red);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  transition: transform var(--transition-fast);
+}
+
+.dock-stop-btn:active {
+  transform: scale(0.94);
+}
+
+.stop-square {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background-color: #FFFFFF;
+}
+
+.assistant-fab {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: var(--bg-pill);
+  box-shadow: var(--shadow-floating);
+  display: grid;
+  place-items: center;
+  transition: transform var(--transition-fast);
+}
+
+.assistant-fab:hover {
+  transform: scale(1.05);
+}
+
+.assistant-fab.is-active {
+  box-shadow: 0 0 0 2px var(--ink-coral), var(--shadow-floating);
+}
+
+/* ==========================================================================
+   DRAWER & SETTINGS BOTTOM SHEET
+   ========================================================================== */
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bg-backdrop);
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bottom-sheet {
+  width: 100%;
+  background-color: var(--bg-sheet);
+  border-radius: 26px 26px 0 0;
+  padding: 18px 22px 28px;
+  box-shadow: var(--shadow-floating);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 82%;
+  overflow-y: auto;
+}
+
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--bg-muted-circle);
+  margin: 0 auto 2px;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.setting-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-label strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.setting-label span {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.pill-segment {
+  display: inline-flex;
+  background-color: var(--bg-app);
+  padding: 3px;
+  border-radius: 999px;
+  gap: 2px;
+}
+
+.pill-segment button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.pill-segment button.is-on {
+  background-color: var(--bg-pill);
+  color: var(--ink-coral-strong);
+  box-shadow: var(--shadow-pill);
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-action-item {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: var(--bg-app);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 560;
+  transition: background-color var(--transition-fast);
+}
+
+.menu-action-item:hover {
+  background-color: var(--bg-muted-circle);
+}
+
+/* Toast */
+.toast-pill {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  padding: 7px 15px;
+  border-radius: 999px;
+  background-color: var(--ink-primary);
+  color: var(--bg-pill);
+  font-size: 0.78rem;
+  font-weight: 560;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  z-index: 40;
+  white-space: nowrap;
+}
+
+.toast-pill.is-shown {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+</style>
+</head>
+<body>
+  <div class="viewport-wrap">
+    <div id="app-frame" class="app-frame">
+
+      <!-- ================================================================
+           TOP HEADER BAR (Home "Hai chiều" & Active "VI ⇄ ZH")
+           ================================================================ -->
+      <header class="top-nav">
+        <div class="nav-left">
+          <button id="btn-menu" class="circle-pill-btn" type="button" aria-label="Mở menu tùy chọn" title="Menu &amp; Cặp ngôn ngữ nhanh">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="16" y2="12" />
+              <line x1="4" y1="17" x2="12" y2="17" />
+            </svg>
+          </button>
+          <h1 id="home-title" class="home-title">Hai chiều</h1>
+        </div>
+
+        <!-- Compact Center Pair Pill (Shown in Active Stream Screen: "VI  ⇄  ZH") -->
+        <div id="compact-pair-pill" class="compact-pair-pill" hidden>
+          <button id="btn-code-left" class="pair-code-btn is-listening-lang" type="button" title="Nhấn để ưu tiên nghe ngôn ngữ này">VI</button>
+          <button id="btn-compact-swap" class="compact-swap-btn" type="button" title="Đổi chiều cặp ngôn ngữ" aria-label="Đổi chiều ngôn ngữ">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 10h14l-4-4" />
+              <path d="M17 14H3l4 4" />
+            </svg>
+          </button>
+          <button id="btn-code-right" class="pair-code-btn" type="button" title="Nhấn để ưu tiên nghe ngôn ngữ này">ZH</button>
+        </div>
+
+        <!-- Right Capsule: Sparkle (Pinyin Toggle) + Settings Sliders -->
+        <div class="right-action-pill">
+          <button id="btn-pinyin-sparkle" class="pill-icon-btn sparkle-btn" type="button" title="Bật / Tắt phiên âm Pinyin tiếng Trung" aria-label="Bật tắt Pinyin">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 3 9.2 8.2 4 10l5.2 1.8L11 17l1.8-5.2L18 10l-5.2-1.8L11 3Z" />
+              <path d="M18.5 16v4" />
+              <path d="M16.5 18h4" />
+            </svg>
+          </button>
+          <button id="btn-settings" class="pill-icon-btn" type="button" title="Cài đặt hiển thị &amp; giọng đọc" aria-label="Cài đặt">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="8" y1="4" x2="8" y2="8" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="16" y1="10" x2="16" y2="14" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+              <line x1="10" y1="16" x2="10" y2="20" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ================================================================
+           FULL LANGUAGE SELECTOR ROW (Shown on Home & Subtitle Views)
+           ================================================================ -->
+      <section id="lang-selector-row" class="lang-selector-row" aria-label="Chọn hai ngôn ngữ dịch trực tiếp">
+        <div class="lang-pill-box">
+          <select id="select-lang-a" class="lang-pill-select" aria-label="Ngôn ngữ thứ nhất">
+            <option value="zh-Hans" selected>Tiếng Trung (Giản thể)</option>
+            <option value="zh-Hant">Tiếng Trung (Phồn thể)</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">Tiếng Anh</option>
+          </select>
+        </div>
+
+        <button id="btn-home-swap" class="swap-mid-btn" type="button" title="Đổi chiều hai ngôn ngữ" aria-label="Đổi chiều hai ngôn ngữ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 10h14l-4-4" />
+            <path d="M17 14H3l4 4" />
+          </svg>
+        </button>
+
+        <div class="lang-pill-box">
+          <select id="select-lang-b" class="lang-pill-select" aria-label="Ngôn ngữ thứ hai">
+            <option value="vi" selected>Tiếng Việt</option>
+            <option value="en">Tiếng Anh</option>
+            <option value="zh-Hans">Tiếng Trung (Giản thể)</option>
+            <option value="zh-Hant">Tiếng Trung (Phồn thể)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCREEN 1: HOME READY STAGE ("Dịch trực tiếp" + Mascot + Mic)
+           ================================================================ -->
+      <main id="screen-home" class="home-stage">
+        <div class="mascot-wrap" aria-hidden="true">
+          <!-- Custom Crisp Vector Mascot with Headphones, Phone & Speech Bubbles (文 / Aa) -->
+          <svg width="184" height="164" viewBox="0 0 220 196" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft curved bidirectional orbit arrows -->
+            <path d="M52 108C40 132 56 154 88 156" stroke="#F5DFAD" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M83 151L90 156L82 160" stroke="#F5DFAD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M168 96C180 68 164 42 124 40" stroke="#F5DFAD" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M129 35L122 40L129 45" stroke="#F5DFAD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Top-left speech bubble: 文 -->
+            <ellipse cx="64" cy="48" rx="22" ry="18" fill="#F99639"/>
+            <path d="M68 64L74 71L77 62" fill="#F99639"/>
+            <text x="64" y="54" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700" font-family="sans-serif">文</text>
+
+            <!-- Cute star-ears character body -->
+            <path d="M77 74C75 61 86 58 95 66L110 56L125 66C134 58 145 61 143 74C152 86 153 108 143 124C135 136 125 140 110 140C95 140 85 136 77 124C67 108 68 86 77 74Z" fill="url(#mascotGrad)"/>
+            <!-- Little feet -->
+            <rect x="93" y="136" width="11" height="16" rx="5.5" fill="#F15B32"/>
+            <ellipse cx="97" cy="151" rx="7.5" ry="4.5" fill="#F15B32"/>
+            <rect x="116" y="136" width="11" height="16" rx="5.5" fill="#F15B32"/>
+            <ellipse cx="122" cy="151" rx="7.5" ry="4.5" fill="#F15B32"/>
+
+            <!-- Translucent visor glasses -->
+            <rect x="76" y="83" width="68" height="31" rx="15.5" fill="#FFE6D4" fill-opacity="0.65" stroke="#FFD6BA" stroke-width="2"/>
+            <!-- Happy eyes & smile -->
+            <path d="M93 99C94.5 93 101.5 93 103 99" stroke="#3B231A" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M117 99C118.5 93 125.5 93 127 99" stroke="#3B231A" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M105 107C107 111 113 111 115 107" fill="#7A2E1D"/>
+
+            <!-- Headphones left & right -->
+            <ellipse cx="70" cy="102" rx="9" ry="13" fill="#FFF3E0" stroke="#F59B42" stroke-width="2.5"/>
+            <circle cx="68" cy="102" r="4" fill="#F58233"/>
+            <ellipse cx="150" cy="102" rx="8" ry="12" fill="#FFF3E0" stroke="#F59B42" stroke-width="2.5"/>
+
+            <!-- Character holding dark smartphone -->
+            <g transform="rotate(11 124 126)">
+              <rect x="111" y="110" width="24" height="33" rx="5" fill="#32353E"/>
+              <path d="M117 126H129" stroke="#7E8596" stroke-width="2" stroke-linecap="round"/>
+              <path d="M120 123V129" stroke="#7E8596" stroke-width="2" stroke-linecap="round"/>
+              <path d="M124 121V131" stroke="#7E8596" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <!-- Cute hands holding phone -->
+            <ellipse cx="106" cy="127" rx="8" ry="5.5" fill="#F05A30"/>
+            <ellipse cx="136" cy="125" rx="7" ry="5.5" fill="#F05A30"/>
+
+            <!-- Excitement rays -->
+            <line x1="145" y1="56" x2="148" y2="48" stroke="#F26739" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="152" y1="63" x2="159" y2="58" stroke="#F26739" stroke-width="2.6" stroke-linecap="round"/>
+
+            <!-- Bottom-right speech bubble: Aa -->
+            <ellipse cx="166" cy="108" rx="18" ry="15" fill="#F57931"/>
+            <path d="M153 117L147 122L156 121" fill="#F57931"/>
+            <text x="166" y="113" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700" font-family="sans-serif">Aa</text>
+
+            <defs>
+              <linearGradient id="mascotGrad" x1="110" y1="56" x2="110" y2="142" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF9848"/>
+                <stop offset="1" stop-color="#F15F36"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <h2 class="home-heading">Dịch trực tiếp</h2>
+        <p class="home-desc">
+          Chọn hai ngôn ngữ để dịch hai chiều theo thời gian thực bằng giọng nói hoặc gõ trực tiếp.
+        </p>
+
+        <div class="home-quick-chips">
+          <button id="btn-demo-vi-zh" class="mini-sample-pill" type="button">
+            ✨ Xem hội thoại mẫu Việt ⇄ Trung
+          </button>
+          <button id="btn-demo-vi-en" class="mini-sample-pill" type="button">
+            ✨ Hội thoại mẫu Việt ⇄ Anh
+          </button>
+        </div>
+      </main>
+
+      <!-- ================================================================
+           SCREEN 2: ACTIVE LIVE 2-WAY STREAM (Matches Screenshots 1 & 2!)
+           ================================================================ -->
+      <main id="screen-stream" class="stream-stage" hidden>
+        <div id="utterance-list" style="display: flex; flex-direction: column; gap: 22px;"></div>
+
+        <!-- Live Listening Indicator ("ılı Đang lắng nghe...") -->
+        <div id="listening-row" class="listening-row">
+          <div class="wave-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span id="listening-text">Đang lắng nghe...</span>
+        </div>
+      </main>
+
+      <!-- ================================================================
+           SCREEN 3: SUBTITLE / DUAL-CARD LIVE TEXT VIEW ("Phụ đề" Tab)
+           ================================================================ -->
+      <main id="screen-subtitle" class="subtitle-stage" hidden>
+        <div id="sub-card-a" class="subtitle-pane is-active-pane">
+          <div class="subtitle-pane-head">
+            <span id="sub-title-a">Tiếng Trung (Giản thể)</span>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-sub-speak-a" class="mini-icon-action" type="button" title="Nghe phát âm">🔊</button>
+              <button id="btn-sub-copy-a" class="mini-icon-action" type="button" title="Sao chép">📋</button>
+              <button id="btn-sub-clear" class="mini-icon-action" type="button" title="Xóa">✕</button>
+            </div>
+          </div>
+          <textarea id="sub-input-a" class="subtitle-textarea" placeholder="Gõ trực tiếp ở đây để dịch tức thì xuống bên dưới..." spellcheck="false"></textarea>
+          <p id="sub-pinyin-a" class="utterance-pinyin" hidden></p>
+        </div>
+
+        <div id="sub-card-b" class="subtitle-pane is-target-pane">
+          <div class="subtitle-pane-head">
+            <span id="sub-title-b">Tiếng Việt</span>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-sub-speak-b" class="mini-icon-action" type="button" title="Nghe phát âm">🔊</button>
+              <button id="btn-sub-copy-b" class="mini-icon-action" type="button" title="Sao chép">📋</button>
+            </div>
+          </div>
+          <textarea id="sub-input-b" class="subtitle-textarea" placeholder="Bản dịch hiển thị ở đây — hoặc gõ vào đây để dịch ngược lên trên..." spellcheck="false"></textarea>
+          <p id="sub-pinyin-b" class="utterance-pinyin" hidden></p>
+        </div>
+      </main>
+
+      <!-- ================================================================
+           HOME & SUBTITLE BOTTOM NAVIGATION (Mic Button + [ Dịch | Phụ đề ])
+           ================================================================ -->
+      <footer id="home-bottom" class="home-bottom">
+        <div id="mic-launch-group" style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+          <button id="btn-start-mic" class="mic-launch-ring" type="button" aria-label="Chạm để bắt đầu dịch trực tiếp">
+            <span class="mic-launch-core">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+            </span>
+          </button>
+          <div class="mic-caption-row">
+            <span>Chạm để bắt đầu</span>
+            <button id="btn-start-keyboard" class="text-start-link" type="button">hoặc Gõ chữ ⌨️</button>
+          </div>
+        </div>
+
+        <nav class="bottom-nav-pill" aria-label="Chế độ hiển thị">
+          <button id="tab-dich" class="nav-tab-btn is-active" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="11" height="9" rx="2.5"/>
+              <rect x="10" y="12" width="11" height="9" rx="2.5"/>
+              <path d="M7 9l1.5-3.5L10 9"/>
+              <path d="M14 15h3"/>
+              <path d="M15.5 14v4"/>
+            </svg>
+            <span>Dịch</span>
+          </button>
+
+          <button id="tab-phude" class="nav-tab-btn" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <path d="M9 10h.01"/>
+              <path d="M15 10h.01"/>
+            </svg>
+            <span>Phụ đề</span>
+          </button>
+        </nav>
+      </footer>
+
+      <!-- ================================================================
+           ACTIVE SESSION FLOATING DOCK (Matches Screenshots 1 & 2!)
+           ================================================================ -->
+      <div id="session-dock" class="session-dock-wrap" hidden>
+        <!-- Quick Keyboard Input Composer (Type Vietnamese, English, or Chinese — auto-detects direction!) -->
+        <form id="quick-composer" class="quick-composer">
+          <input
+            id="quick-input"
+            class="quick-input"
+            type="text"
+            placeholder="Nhập Tiếng Việt / Anh / Trung để dịch 2 chiều..."
+            autocomplete="off"
+          />
+          <button class="quick-send-btn" type="submit">Dịch</button>
+        </form>
+
+        <div class="dock-controls-row">
+          <div class="control-capsule">
+            <!-- Speaker Auto-Readout Toggle -->
+            <button id="btn-dock-mute" class="dock-mute-btn" type="button" title="Bật / Tắt tự động đọc to bản dịch" aria-label="Bật tắt âm thanh">
+              <svg id="icon-speaker-off" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+                <line x1="22" y1="9" x2="16" y2="15"/>
+                <line x1="16" y1="9" x2="22" y2="15"/>
+              </svg>
+              <svg id="icon-speaker-on" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" hidden>
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                <path d="M18.8 5.5a9.5 9.5 0 0 1 0 13"/>
+              </svg>
+            </button>
+
+            <!-- Pause / Resume Live Listening -->
+            <button id="btn-dock-pause" class="dock-pause-btn" type="button" title="Tạm dừng / Tiếp tục nghe" aria-label="Tạm dừng hoặc tiếp tục">
+              <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="5" width="4" height="14" rx="1.5"/>
+                <rect x="14" y="5" width="4" height="14" rx="1.5"/>
+              </svg>
+              <svg id="icon-resume" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" hidden>
+                <polygon points="7 5 19 12 7 19 7 5"/>
+              </svg>
+            </button>
+
+            <!-- Red Stop Button -->
+            <button id="btn-dock-stop" class="dock-stop-btn" type="button" title="Kết thúc phiên và về màn hình chính" aria-label="Dừng phiên dịch">
+              <span class="stop-square"></span>
+            </button>
+          </div>
+
+          <!-- Right Floating Orange Mascot / Keyboard Toggle Button -->
+          <button id="btn-toggle-keyboard" class="assistant-fab is-active" type="button" title="Ẩn / Hiện khung gõ bàn phím nhanh" aria-label="Bàn phím nhập nhanh">
+            <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+              <path d="M18 5L22.5 9.5L28 8.5L27.5 14.5L31 19L27 23.5L25 28L18 29.5L11 28L9 23.5L5 19L8.5 14.5L8 8.5L13.5 9.5L18 5Z" fill="url(#fabGrad)"/>
+              <circle cx="18" cy="18" r="6.5" fill="#FFFFFF"/>
+              <line x1="16" y1="16.5" x2="16" y2="19.5" stroke="#EE5A36" stroke-width="2" stroke-linecap="round"/>
+              <line x1="20" y1="16.5" x2="20" y2="19.5" stroke="#EE5A36" stroke-width="2" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="fabGrad" x1="18" y1="5" x2="18" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FF8C3B"/>
+                  <stop offset="1" stop-color="#EB5038"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           MENU BOTTOM SHEET (☰)
+           ================================================================ -->
+      <div id="menu-backdrop" class="overlay-backdrop" hidden>
+        <div class="bottom-sheet" role="dialog" aria-label="Menu cặp ngôn ngữ và tiện ích">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h2>Cặp ngôn ngữ &amp; Phiên dịch</h2>
+            <button id="btn-close-menu" class="mini-icon-action" type="button" aria-label="Đóng">✕</button>
+          </div>
+
+          <div class="menu-list">
+            <button class="menu-action-item quick-pair-item" type="button" data-a="vi" data-b="zh-Hans">
+              <span>🇻🇳 Tiếng Việt ⇄ 🇨🇳 Tiếng Trung (Giản thể)</span>
+              <span>VI ⇄ ZH</span>
+            </button>
+            <button class="menu-action-item quick-pair-item" type="button" data-a="vi" data-b="en">
+              <span>🇻🇳 Tiếng Việt ⇄ 🇬🇧 Tiếng Anh</span>
+              <span>VI ⇄ EN</span>
+            </button>
+            <button class="menu-action-item quick-pair-item" type="button" data-a="en" data-b="zh-Hans">
+              <span>🇬🇧 Tiếng Anh ⇄ 🇨🇳 Tiếng Trung (Giản thể)</span>
+              <span>EN ⇄ ZH</span>
+            </button>
+            <button id="btn-menu-sample" class="menu-action-item" type="button">
+              <span>✨ Chèn hội thoại mẫu 2 chiều (Việt ⇄ Trung)</span>
+              <span>Thử ngay</span>
+            </button>
+            <button id="btn-menu-copy-all" class="menu-action-item" type="button">
+              <span>📋 Sao chép toàn bộ bản ghi hội thoại</span>
+              <span>Copy</span>
+            </button>
+            <button id="btn-menu-clear-all" class="menu-action-item" type="button">
+              <span>🗑️ Xóa sạch hội thoại hiện tại</span>
+              <span>Xóa</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           SETTINGS BOTTOM SHEET (Sliders Icon)
+           ================================================================ -->
+      <div id="settings-backdrop" class="overlay-backdrop" hidden>
+        <div class="bottom-sheet" role="dialog" aria-label="Cài đặt ứng dụng">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h2>Cài đặt hiển thị</h2>
+            <button id="btn-close-settings" class="mini-icon-action" type="button" aria-label="Đóng">✕</button>
+          </div>
+
+          <div>
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Phiên âm Pinyin</strong>
+                <span>Hiển thị cách đọc bên dưới chữ Hán</span>
+              </div>
+              <div class="pill-segment">
+                <button id="set-py-on" class="is-on" type="button">Bật</button>
+                <button id="set-py-off" type="button">Tắt</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Hệ chữ Tiếng Trung</strong>
+                <span>Áp dụng cho dịch và nhận diện</span>
+              </div>
+              <div class="pill-segment">
+                <button id="set-zh-hans" class="is-on" type="button">Giản thể</button>
+                <button id="set-zh-hant" type="button">Phồn thể</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Cỡ chữ hội thoại</strong>
+                <span>Tăng kích thước chữ để dễ nhìn từ xa</span>
+              </div>
+              <div class="pill-segment">
+                <button id="set-font-normal" class="is-on" type="button">Vừa</button>
+                <button id="set-font-large" type="button">Lớn</button>
+              </div>
+            </div>
+
+            <div class="setting-row" style="border-bottom:none;">
+              <div class="setting-label">
+                <strong>Giao diện nền</strong>
+                <span>Nền kem dịu mắt hoặc chế độ ban đêm</span>
+              </div>
+              <div class="pill-segment">
+                <button id="set-theme-light" class="is-on" type="button">Kem sáng</button>
+                <button id="set-theme-dark" type="button">Tối</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback Pill -->
+      <div id="toast-pill" class="toast-pill" role="status" aria-live="polite"></div>
+
+    </div>
+  </div>
+
+  <script>
+/* ==========================================================================
+   Hai Chiều — Live Bidirectional Translator Web App (VI ⇄ EN ⇄ ZH)
+   Pure Client-Side Browser Engine (Cloud Neural GTX + Local API + Offline Dict)
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  const LANGS = {
+    "vi": {
+      code: "VI",
+      gtx: "vi",
+      name: "Tiếng Việt",
+      shortName: "Tiếng Việt",
+      speech: "vi-VN"
+    },
+    "en": {
+      code: "EN",
+      gtx: "en",
+      name: "Tiếng Anh",
+      shortName: "Tiếng Anh",
+      speech: "en-US"
+    },
+    "zh-Hans": {
+      code: "ZH",
+      gtx: "zh-CN",
+      name: "Tiếng Trung (Giản thể)",
+      shortName: "Tiếng Trung",
+      speech: "zh-CN"
+    },
+    "zh-Hant": {
+      code: "ZH",
+      gtx: "zh-TW",
+      name: "Tiếng Trung (Phồn thể)",
+      shortName: "Tiếng Trung (Phồn)",
+      speech: "zh-TW"
+    }
+  };
+
+  // Offline / Sandboxed Fallback Dictionary + Character Pinyin
+  const OFFLINE_PHRASES = [
+    { vi: "xin chào bạn, khỏe không?", en: "Hello, how are you?", zhS: "你好，你好吗？", zhT: "你好，你好嗎？", py: "Nǐ hǎo, nǐ hǎo ma?" },
+    { vi: "ờ, ngày mai bạn có bận gì không?", en: "Um, are you busy tomorrow?", zhS: "呃，你明天有什么事吗？", zhT: "呃，你明天有什麼事嗎？", py: "È, nǐ míngtiān yǒu shénme shì ma?" },
+    { vi: "bạn là ai?", en: "Who are you?", zhS: "你是哪个人？", zhT: "你是哪個人？", py: "Nǐ shì nǎge rén?" },
+    { vi: "xin chào, rất vui được gặp bạn", en: "Hello, nice to meet you", zhS: "你好，很高兴认识你", zhT: "你好，很高興認識你", py: "Nǐ hǎo, hěn gāoxìng rènshi nǐ" },
+    { vi: "ngày mai chúng ta họp lúc 9 giờ sáng nhé", en: "Let's meet tomorrow at 9 AM", zhS: "明天上午9点我们开会吧", zhT: "明天上午9點我們開會吧", py: "Míngtiān shàngwǔ 9 diǎn wǒmen kāihuì ba" },
+    { vi: "lô hàng này khi nào có thể gửi về hà nội?", en: "When can this shipment be sent to Hanoi?", zhS: "这批货物什么时候可以发往河内？", zhT: "這批貨物什麼時候可以發往河內？", py: "Zhè pī huòwù shénme shíhòu kěyǐ fā wǎng Hénèi?" },
+    { vi: "xin chào", en: "Hello", zhS: "你好", zhT: "你好", py: "Nǐ hǎo" },
+    { vi: "cảm ơn bạn rất nhiều", en: "Thank you very much", zhS: "非常感谢你", zhT: "非常感謝你", py: "Fēicháng gǎnxiè nǐ" },
+    { vi: "cảm ơn", en: "Thank you", zhS: "谢谢", zhT: "謝謝", py: "Xièxie" },
+    { vi: "không có gì", en: "You're welcome", zhS: "不客气", zhT: "不客氣", py: "Bù kèqi" },
+    { vi: "xin lỗi", en: "Excuse me / Sorry", zhS: "对不起", zhT: "對不起", py: "Duìbuqǐ" },
+    { vi: "tạm biệt", en: "Goodbye", zhS: "再见", zhT: "再見", py: "Zàijiàn" },
+    { vi: "cái này giá bao nhiêu?", en: "How much is this?", zhS: "这个多少钱？", zhT: "這個多少錢？", py: "Zhège duōshao qián?" },
+    { vi: "tôi không hiểu", en: "I don't understand", zhS: "我听不懂", zhT: "我聽不懂", py: "Wǒ tīng bù dǒng" },
+    { vi: "xin hãy nói chậm hơn", en: "Please speak more slowly", zhS: "请说慢一点", zhT: "請說慢一點", py: "Qǐng shuō màn yīdiǎn" },
+    { vi: "sân bay ở đâu?", en: "Where is the airport?", zhS: "机场在哪里？", zhT: "機場在哪裡？", py: "Jīchǎng zài nǎlǐ?" },
+    { vi: "hợp đồng", en: "contract", zhS: "合同", zhT: "合同", py: "hétóng" },
+    { vi: "công ty", en: "company", zhS: "公司", zhT: "公司", py: "gōngsī" },
+    { vi: "ngày mai", en: "tomorrow", zhS: "明天", zhT: "明天", py: "míngtiān" },
+    { vi: "hôm nay", en: "today", zhS: "今天", zhT: "今天", py: "jīntiān" }
+  ];
+
+  const CHAR_PY = {
+    "你":"nǐ","您":"nín","好":"hǎo","我":"wǒ","们":"men","們":"men","他":"tā","她":"tā","的":"de","是":"shì","不":"bù","在":"zài",
+    "有":"yǒu","这":"zhè","這":"zhè","个":"gè","個":"gè","人":"rén","哪":"nǎ","呃":"è","事":"shì","中":"zhōng","国":"guó","國":"guó",
+    "文":"wén","越":"yuè","南":"nán","语":"yǔ","語":"yǔ","英":"yīng","明":"míng","天":"tiān","今":"jīn","早":"zǎo","上":"shàng",
+    "下":"xià","午":"wǔ","晚":"wǎn","点":"diǎn","點":"diǎn","开":"kāi","開":"kāi","会":"huì","會":"huì","见":"jiàn","見":"jiàn",
+    "谢":"xiè","謝":"xiè","请":"qǐng","請":"qǐng","问":"wèn","問":"wèn","多":"duō","少":"shǎo","钱":"qián","錢":"qián","很":"hěn",
+    "高":"gāo","兴":"xìng","興":"xìng","认":"rèn","認":"rèn","识":"shi","識":"shi","公":"gōng","司":"sī","合":"hé","作":"zuò",
+    "同":"tóng","河":"hé","内":"nèi","內":"nèi","货":"huò","貨":"huò","物":"wù","什":"shén","么":"me","麼":"me","时":"shí","時":"shí",
+    "候":"hòu","可":"kě","以":"yǐ","发":"fā","發":"fā","往":"wǎng","吗":"ma","嗎":"ma","吧":"ba","去":"qù","来":"lái","來":"lái"
+  };
+
+  function fallbackPinyin(str) {
+    if (!/[\u4e00-\u9fff]/.test(str)) return "";
+    const out = [];
+    for (const ch of str) out.push(CHAR_PY[ch] || ch);
+    return out.join(" ").replace(/\s+([，。？！,.?!])/g, "$1").replace(/\s{2,}/g, " ").trim();
+  }
+
+  function offlineLookup(text, src, tgt) {
+    const norm = text.trim().toLowerCase().replace(/[.!?。！？]+$/g, "").trim();
+    const pick = (e, c) => c === "vi"
+      ? e.vi.charAt(0).toUpperCase() + e.vi.slice(1)
+      : c === "en" ? e.en : c === "zh-Hant" ? e.zhT : e.zhS;
+
+    for (const e of OFFLINE_PHRASES) {
+      const pool = [e.vi, e.en.toLowerCase(), e.zhS.toLowerCase(), e.zhT.toLowerCase()]
+        .map((s) => s.replace(/[.!?。！？]+$/g, "").trim());
+      if (pool.includes(norm)) {
+        return {
+          text: pick(e, tgt),
+          pinyin: tgt.startsWith("zh") ? e.py : (src.startsWith("zh") ? e.py : "")
+        };
+      }
+    }
+
+    let out = text;
+    for (const e of OFFLINE_PHRASES) {
+      const key = src === "vi" ? e.vi : src === "en" ? e.en : (src === "zh-Hant" ? e.zhT : e.zhS);
+      if (key.length < 2) continue;
+      const rx = new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+      if (rx.test(out)) out = out.replace(rx, pick(e, tgt));
+    }
+    return {
+      text: out,
+      pinyin: tgt.startsWith("zh") ? fallbackPinyin(out) : (src.startsWith("zh") ? fallbackPinyin(text) : "")
+    };
+  }
+
+  // Translation Cache
+  const cache = new Map();
+
+  async function translatePair(text, srcCode, tgtCode, signal) {
+    const sl = LANGS[srcCode]?.gtx || "auto";
+    const tl = LANGS[tgtCode]?.gtx || "vi";
+    const key = `${sl}|${tl}|${text}`;
+    if (cache.has(key)) return cache.get(key);
+
+    // Tier 1: Direct Browser Cloud Neural GTX API
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
+      const res = await fetch(url, { method: "GET", signal });
+      if (res.ok) {
+        const data = await res.json();
+        let translated = "";
+        let tPy = "";
+        let sPy = "";
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          for (const seg of data[0]) {
+            if (!Array.isArray(seg)) continue;
+            if (typeof seg[0] === "string") translated += seg[0];
+            else if (seg[0] === null && seg[1] === null) {
+              if (typeof seg[2] === "string") tPy = seg[2];
+              if (typeof seg[3] === "string") sPy = seg[3];
+            }
+          }
+        }
+        const py = tgtCode.startsWith("zh")
+          ? (tPy || fallbackPinyin(translated))
+          : (srcCode.startsWith("zh") ? (sPy || fallbackPinyin(text)) : "");
+        const out = { text: translated.trim(), pinyin: py };
+        cache.set(key, out);
+        return out;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") throw err;
+    }
+
+    // Tier 2: Optional local /api/translate fallback
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, source_lang: srcCode, target_langs: [tgtCode] }),
+        signal
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const item = data.translations?.[tgtCode] || { text: "", pinyin: "" };
+        const out = {
+          text: item.text,
+          pinyin: item.pinyin || data.source_pinyin || ""
+        };
+        cache.set(key, out);
+        return out;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") throw err;
+    }
+
+    // Tier 3: Offline dictionary fallback
+    return offlineLookup(text, srcCode, tgtCode);
+  }
+
+  // Automatic 2-Way Direction Detection between selected pair (langA ⇄ langB)
+  const VI_DIACRITIC_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+  const VI_WORDS_RE = /\b(xin|chao|ban|toi|khong|ngay|mai|cam|on|chung|ta|anh|chi|em|duoc|bao|nhieu|khoe|dau|nay)\b/i;
+  const CJK_RE = /[\u3400-\u9fff]/;
+
+  function detectDirection(text, langLeft, langRight) {
+    const hasCjk = CJK_RE.test(text);
+    const leftIsZh = langLeft.startsWith("zh");
+    const rightIsZh = langRight.startsWith("zh");
+
+    if (hasCjk) {
+      if (leftIsZh) return { src: langLeft, tgt: langRight, speaker: 1 };
+      if (rightIsZh) return { src: langRight, tgt: langLeft, speaker: 2 };
+    }
+
+    // If one side is Chinese and text has no Chinese characters, it must be the other language!
+    if (leftIsZh && !hasCjk) return { src: langRight, tgt: langLeft, speaker: 2 };
+    if (rightIsZh && !hasCjk) return { src: langLeft, tgt: langRight, speaker: 1 };
+
+    // VI ⇄ EN detection
+    const looksVi = VI_DIACRITIC_RE.test(text) || VI_WORDS_RE.test(text);
+    if (looksVi) {
+      if (langLeft === "vi") return { src: "vi", tgt: langRight, speaker: 1 };
+      if (langRight === "vi") return { src: "vi", tgt: langLeft, speaker: 2 };
+    } else {
+      if (langLeft === "en") return { src: "en", tgt: langRight, speaker: 1 };
+      if (langRight === "en") return { src: "en", tgt: langLeft, speaker: 2 };
+    }
+
+    return { src: langLeft, tgt: langRight, speaker: 1 };
+  }
+
+  // App State
+  const state = {
+    screen: "home", // 'home' | 'stream' | 'subtitle'
+    langA: localStorage.getItem("hc_lang_a") || "zh-Hans",
+    langB: localStorage.getItem("hc_lang_b") || "vi",
+    zhScript: localStorage.getItem("hc_zh_script") || "zh-Hans",
+    listenSide: "B", // Which of the 2 pair codes mic listens to ('A' or 'B'); default 'B' (VI) when pair is ZH ⇄ VI
+    showPinyin: localStorage.getItem("hc_pinyin") !== "false",
+    autoSpeak: false,
+    isPaused: false,
+    showKeyboard: true,
+    largeFont: localStorage.getItem("hc_font") === "large",
+    theme: localStorage.getItem("hc_theme") || "light",
+    sessionStartedAt: 0,
+    utterances: [],
+    recognition: null,
+    micShouldRun: false,
+    subAbort: null,
+    subTimer: null,
+    subActiveSide: "A"
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  const el = {
+    frame: $("app-frame"),
+    homeTitle: $("home-title"),
+    compactPill: $("compact-pair-pill"),
+    btnCodeLeft: $("btn-code-left"),
+    btnCodeRight: $("btn-code-right"),
+    btnCompactSwap: $("btn-compact-swap"),
+    btnSparkle: $("btn-pinyin-sparkle"),
+    btnSettings: $("btn-settings"),
+    btnMenu: $("btn-menu"),
+
+    langRow: $("lang-selector-row"),
+    selA: $("select-lang-a"),
+    selB: $("select-lang-b"),
+    btnHomeSwap: $("btn-home-swap"),
+
+    screenHome: $("screen-home"),
+    screenStream: $("screen-stream"),
+    screenSubtitle: $("screen-subtitle"),
+    homeBottom: $("home-bottom"),
+    micLaunchGroup: $("mic-launch-group"),
+    sessionDock: $("session-dock"),
+
+    btnStartMic: $("btn-start-mic"),
+    btnStartKeyboard: $("btn-start-keyboard"),
+    btnDemoViZh: $("btn-demo-vi-zh"),
+    btnDemoViEn: $("btn-demo-vi-en"),
+    tabDich: $("tab-dich"),
+    tabPhude: $("tab-phude"),
+
+    utteranceList: $("utterance-list"),
+    listeningRow: $("listening-row"),
+    listeningText: $("listening-text"),
+
+    quickComposer: $("quick-composer"),
+    quickInput: $("quick-input"),
+    btnDockMute: $("btn-dock-mute"),
+    iconSpeakerOff: $("icon-speaker-off"),
+    iconSpeakerOn: $("icon-speaker-on"),
+    btnDockPause: $("btn-dock-pause"),
+    iconPause: $("icon-pause"),
+    iconResume: $("icon-resume"),
+    btnDockStop: $("btn-dock-stop"),
+    btnToggleKeyboard: $("btn-toggle-keyboard"),
+
+    // Subtitle elements
+    subCardA: $("sub-card-a"),
+    subCardB: $("sub-card-b"),
+    subTitleA: $("sub-title-a"),
+    subTitleB: $("sub-title-b"),
+    subInputA: $("sub-input-a"),
+    subInputB: $("sub-input-b"),
+    subPinyinA: $("sub-pinyin-a"),
+    subPinyinB: $("sub-pinyin-b"),
+    btnSubSpeakA: $("btn-sub-speak-a"),
+    btnSubSpeakB: $("btn-sub-speak-b"),
+    btnSubCopyA: $("btn-sub-copy-a"),
+    btnSubCopyB: $("btn-sub-copy-b"),
+    btnSubClear: $("btn-sub-clear"),
+
+    // Sheets
+    menuBackdrop: $("menu-backdrop"),
+    btnCloseMenu: $("btn-close-menu"),
+    btnMenuSample: $("btn-menu-sample"),
+    btnMenuCopyAll: $("btn-menu-copy-all"),
+    btnMenuClearAll: $("btn-menu-clear-all"),
+
+    settingsBackdrop: $("settings-backdrop"),
+    btnCloseSettings: $("btn-close-settings"),
+    setPyOn: $("set-py-on"),
+    setPyOff: $("set-py-off"),
+    setZhHans: $("set-zh-hans"),
+    setZhHant: $("set-zh-hant"),
+    setFontNormal: $("set-font-normal"),
+    setFontLarge: $("set-font-large"),
+    setThemeLight: $("set-theme-light"),
+    setThemeDark: $("set-theme-dark"),
+
+    toast: $("toast-pill")
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("is-shown");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("is-shown"), 2100);
+  }
+
+  function fam(code) {
+    return code.startsWith("zh") ? "zh" : code;
+  }
+
+  function formatElapsed(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+    const secs = String(totalSec % 60).padStart(2, "0");
+    return `${mins}:${secs}`;
+  }
+
+  // Sync Top & Screen Chrome
+  function syncUI() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    el.frame.classList.toggle("font-large", state.largeFont);
+
+    el.selA.value = state.langA;
+    el.selB.value = state.langB;
+
+    // Compact pair capsule in Active Stream mode (shows e.g. VI ⇄ ZH)
+    // Match Screenshot 1 & 2 order: put listenSide / primary cleanly
+    el.btnCodeLeft.textContent = LANGS[state.langB].code;
+    el.btnCodeRight.textContent = LANGS[state.langA].code;
+    el.btnCodeLeft.classList.toggle("is-listening-lang", state.listenSide === "B");
+    el.btnCodeRight.classList.toggle("is-listening-lang", state.listenSide === "A");
+
+    el.btnSparkle.classList.toggle("is-off", !state.showPinyin);
+
+    const isStream = state.screen === "stream";
+    const isHome = state.screen === "home";
+    const isSub = state.screen === "subtitle";
+
+    el.homeTitle.hidden = isStream;
+    el.homeTitle.textContent = isSub ? "Phụ đề 2 chiều" : "Hai chiều";
+    el.compactPill.hidden = !isStream;
+    el.langRow.hidden = isStream;
+
+    el.screenHome.hidden = !isHome;
+    el.screenStream.hidden = !isStream;
+    el.screenSubtitle.hidden = !isSub;
+
+    el.homeBottom.hidden = isStream;
+    el.micLaunchGroup.style.display = isHome ? "flex" : "none";
+    el.sessionDock.hidden = !isStream;
+
+    el.tabDich.classList.toggle("is-active", isHome);
+    el.tabPhude.classList.toggle("is-active", isSub);
+
+    // Quick keyboard visibility inside stream session
+    el.quickComposer.hidden = !state.showKeyboard;
+    el.btnToggleKeyboard.classList.toggle("is-active", state.showKeyboard);
+    const activeListenLang = state.listenSide === "B" ? state.langB : state.langA;
+    el.quickInput.placeholder = `Gõ ${LANGS[state.langB].shortName} hoặc ${LANGS[state.langA].shortName} để dịch tức thì...`;
+
+    // Dock icons
+    el.iconSpeakerOff.hidden = state.autoSpeak;
+    el.iconSpeakerOn.hidden = !state.autoSpeak;
+    el.iconPause.hidden = state.isPaused;
+    el.iconResume.hidden = !state.isPaused;
+    el.listeningRow.classList.toggle("is-paused", state.isPaused);
+    if (state.isPaused) {
+      el.listeningText.textContent = "Đã tạm dừng";
+    } else if (!state.micShouldRun) {
+      el.listeningText.textContent = `Sẵn sàng dịch (${LANGS[state.langB].code} ⇄ ${LANGS[state.langA].code})...`;
+    } else {
+      el.listeningText.textContent = `Đang lắng nghe (${LANGS[activeListenLang].shortName})...`;
+    }
+
+    // Subtitle card titles
+    el.subTitleA.textContent = LANGS[state.langA].name;
+    el.subTitleB.textContent = LANGS[state.langB].name;
+
+    // Settings sheet active segments
+    el.setPyOn.classList.toggle("is-on", state.showPinyin);
+    el.setPyOff.classList.toggle("is-on", !state.showPinyin);
+    el.setZhHans.classList.toggle("is-on", state.zhScript === "zh-Hans");
+    el.setZhHant.classList.toggle("is-on", state.zhScript === "zh-Hant");
+    el.setFontNormal.classList.toggle("is-on", !state.largeFont);
+    el.setFontLarge.classList.toggle("is-on", state.largeFont);
+    el.setThemeLight.classList.toggle("is-on", state.theme === "light");
+    el.setThemeDark.classList.toggle("is-on", state.theme === "dark");
+
+    // Toggle Pinyin lines in existing stream items
+    document.querySelectorAll(".utterance-pinyin-stream").forEach((node) => {
+      node.hidden = !state.showPinyin || !node.textContent.trim();
+    });
+  }
+
+  // ========================================================================
+  // STREAM SESSION & UTTERANCE RENDERING (Matches Screenshot 2!)
+  // ========================================================================
+  function ensureSessionStarted() {
+    if (!state.sessionStartedAt) {
+      state.sessionStartedAt = Date.now();
+    }
+  }
+
+  async function addUtterance(rawText, customElapsedStr) {
+    const text = rawText.trim();
+    if (!text) return;
+    ensureSessionStarted();
+
+    // Note: on compact pill, left is langB (e.g. VI) and right is langA (e.g. ZH)
+    const dir = detectDirection(text, state.langB, state.langA);
+    const timeLabel = customElapsedStr || formatElapsed(Date.now() - state.sessionStartedAt);
+    const speakerNum = dir.speaker;
+
+    const item = {
+      id: Date.now() + Math.random(),
+      speaker: speakerNum,
+      time: timeLabel,
+      srcLang: dir.src,
+      tgtLang: dir.tgt,
+      original: text,
+      translated: "Đang dịch...",
+      pinyin: ""
+    };
+    state.utterances.push(item);
+
+    const row = document.createElement("article");
+    row.className = "utterance-item";
+
+    const meta = document.createElement("div");
+    meta.className = "utterance-meta";
+
+    const metaLeft = document.createElement("span");
+    metaLeft.className = "utterance-meta-left";
+    metaLeft.textContent = `Người nói ${item.speaker} • ${item.time}`;
+
+    const actions = document.createElement("div");
+    actions.className = "utterance-actions";
+
+    const btnSpeak = document.createElement("button");
+    btnSpeak.type = "button";
+    btnSpeak.className = "mini-icon-action";
+    btnSpeak.title = "Nghe bản dịch";
+    btnSpeak.textContent = "🔊";
+
+    const btnCopy = document.createElement("button");
+    btnCopy.type = "button";
+    btnCopy.className = "mini-icon-action";
+    btnCopy.title = "Sao chép";
+    btnCopy.textContent = "📋";
+
+    actions.appendChild(btnSpeak);
+    actions.appendChild(btnCopy);
+    meta.appendChild(metaLeft);
+    meta.appendChild(actions);
+
+    const pOrig = document.createElement("p");
+    pOrig.className = "utterance-original";
+    pOrig.textContent = item.original;
+
+    const pTrans = document.createElement("p");
+    pTrans.className = "utterance-translated";
+    pTrans.textContent = item.translated;
+
+    const pPy = document.createElement("p");
+    pPy.className = "utterance-pinyin utterance-pinyin-stream";
+    pPy.hidden = true;
+
+    row.appendChild(meta);
+    row.appendChild(pOrig);
+    row.appendChild(pTrans);
+    row.appendChild(pPy);
+    el.utteranceList.appendChild(row);
+    el.screenStream.scrollTop = el.screenStream.scrollHeight;
+
+    try {
+      const res = await translatePair(item.original, item.srcLang, item.tgtLang);
+      item.translated = res.text || item.original;
+      item.pinyin = res.pinyin || "";
+
+      pTrans.textContent = item.translated;
+      if (item.pinyin) {
+        pPy.textContent = item.pinyin;
+        pPy.hidden = !state.showPinyin;
+      }
+
+      btnSpeak.addEventListener("click", () => speakText(item.translated, item.tgtLang));
+      btnCopy.addEventListener("click", () => copyText(`${item.original}\n${item.translated}`));
+
+      el.screenStream.scrollTop = el.screenStream.scrollHeight;
+      if (state.autoSpeak && item.translated) {
+        speakText(item.translated, item.tgtLang);
+      }
+    } catch (_) {
+      pTrans.textContent = "Không thể dịch câu này.";
+    }
+  }
+
+  // ========================================================================
+  // CONTINUOUS WEB SPEECH RECOGNITION (MICROPHONE)
+  // ========================================================================
+  function startMicrophone() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      state.micShouldRun = false;
+      state.showKeyboard = true;
+      syncUI();
+      el.quickInput.focus();
+      showToast("Trình duyệt không hỗ trợ micro trực tiếp — hãy gõ ở khung bên dưới");
+      return;
+    }
+
+    stopMicrophoneInstance();
+    state.micShouldRun = true;
+    state.isPaused = false;
+    syncUI();
+
+    try {
+      const rec = new SR();
+      const listenLang = state.listenSide === "B" ? state.langB : state.langA;
+      rec.lang = LANGS[listenLang]?.speech || "vi-VN";
+      rec.interimResults = true;
+      rec.continuous = true;
+      state.recognition = rec;
+
+      rec.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            addUtterance(transcript);
+            el.listeningText.textContent = `Đang lắng nghe (${LANGS[listenLang].shortName})...`;
+          } else {
+            interim += transcript;
+          }
+        }
+        if (interim.trim()) {
+          el.listeningText.textContent = interim.trim();
+        }
+      };
+
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
+          state.micShouldRun = false;
+          state.showKeyboard = true;
+          syncUI();
+          showToast("Micro chưa được cấp quyền — bạn có thể gõ trực tiếp bên dưới");
+        }
+      };
+
+      rec.onend = () => {
+        if (state.micShouldRun && !state.isPaused && state.screen === "stream") {
+          try { rec.start(); } catch (_) {}
+        }
+      };
+
+      rec.start();
+    } catch (_) {
+      state.micShouldRun = false;
+      syncUI();
+    }
+  }
+
+  function stopMicrophoneInstance() {
+    if (state.recognition) {
+      const r = state.recognition;
+      state.recognition = null;
+      try { r.onend = null; r.stop(); } catch (_) {}
+    }
+  }
+
+  function enterLiveSession(withMic) {
+    state.screen = "stream";
+    ensureSessionStarted();
+    state.isPaused = false;
+    if (withMic) {
+      startMicrophone();
+    } else {
+      state.micShouldRun = false;
+      state.showKeyboard = true;
+      syncUI();
+      setTimeout(() => el.quickInput.focus(), 60);
+    }
+  }
+
+  function stopLiveSession() {
+    state.micShouldRun = false;
+    state.isPaused = false;
+    stopMicrophoneInstance();
+    state.screen = "home";
+    syncUI();
+  }
+
+  // ========================================================================
+  // SUBTITLE ("Phụ đề") BIDIRECTIONAL LIVE DUAL CARD
+  // ========================================================================
+  function triggerSubtitleTranslate(side) {
+    state.subActiveSide = side;
+    const isA = side === "A";
+    el.subCardA.classList.toggle("is-active-pane", isA);
+    el.subCardB.classList.toggle("is-active-pane", !isA);
+    el.subCardA.classList.toggle("is-target-pane", !isA);
+    el.subCardB.classList.toggle("is-target-pane", isA);
+
+    const text = isA ? el.subInputA.value : el.subInputB.value;
+    clearTimeout(state.subTimer);
+
+    if (!text.trim()) {
+      if (state.subAbort) state.subAbort.abort();
+      if (isA) el.subInputB.value = "";
+      else el.subInputA.value = "";
+      el.subPinyinA.hidden = true;
+      el.subPinyinB.hidden = true;
+      return;
+    }
+
+    state.subTimer = setTimeout(async () => {
+      if (state.subAbort) state.subAbort.abort();
+      const ctrl = new AbortController();
+      state.subAbort = ctrl;
+
+      const src = isA ? state.langA : state.langB;
+      const tgt = isA ? state.langB : state.langA;
+      try {
+        const res = await translatePair(text, src, tgt, ctrl.signal);
+        if (isA) {
+          el.subInputB.value = res.text;
+        } else {
+          el.subInputA.value = res.text;
+        }
+        const pyA = state.langA.startsWith("zh") ? (res.pinyin || fallbackPinyin(el.subInputA.value)) : "";
+        const pyB = state.langB.startsWith("zh") ? (res.pinyin || fallbackPinyin(el.subInputB.value)) : "";
+        el.subPinyinA.textContent = pyA;
+        el.subPinyinA.hidden = !state.showPinyin || !pyA;
+        el.subPinyinB.textContent = pyB;
+        el.subPinyinB.hidden = !state.showPinyin || !pyB;
+      } catch (_) {}
+    }, 190);
+  }
+
+  // ========================================================================
+  // TTS & CLIPBOARD
+  // ========================================================================
+  function speakText(text, langCode) {
+    if (!text || !text.trim()) return;
+    if (!("speechSynthesis" in window)) {
+      showToast("Trình duyệt không hỗ trợ phát âm");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const bcp = LANGS[langCode]?.speech || "vi-VN";
+    u.lang = bcp;
+    u.rate = langCode.startsWith("zh") ? 0.92 : 0.98;
+    const voices = window.speechSynthesis.getVoices();
+    const matched = voices.find((v) => v.lang.toLowerCase().startsWith(bcp.toLowerCase()))
+      || voices.find((v) => v.lang.toLowerCase().startsWith(bcp.split("-")[0]));
+    if (matched) u.voice = matched;
+    window.speechSynthesis.speak(u);
+  }
+
+  async function copyText(text) {
+    if (!text || !text.trim()) {
+      showToast("Chưa có nội dung để sao chép");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const t = document.createElement("textarea");
+      t.value = text;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    showToast("Đã sao chép");
+  }
+
+  // Demo Conversation Loader (Matches Screenshot 2!)
+  async function loadSampleConversation(langA, langB, turns) {
+    state.langA = langA;
+    state.langB = langB;
+    localStorage.setItem("hc_lang_a", langA);
+    localStorage.setItem("hc_lang_b", langB);
+    state.utterances = [];
+    el.utteranceList.innerHTML = "";
+    state.sessionStartedAt = Date.now();
+    state.screen = "stream";
+    state.micShouldRun = false;
+    state.isPaused = false;
+    state.showKeyboard = true;
+    syncUI();
+
+    for (const turn of turns) {
+      await addUtterance(turn.text, turn.time);
+    }
+  }
+
+  function swapLanguages() {
+    const tmp = state.langA;
+    state.langA = state.langB;
+    state.langB = tmp;
+    localStorage.setItem("hc_lang_a", state.langA);
+    localStorage.setItem("hc_lang_b", state.langB);
+
+    if (state.screen === "subtitle") {
+      const valTmp = el.subInputA.value;
+      el.subInputA.value = el.subInputB.value;
+      el.subInputB.value = valTmp;
+    }
+    if (state.micShouldRun && !state.isPaused) {
+      startMicrophone();
+    }
+    syncUI();
+  }
+
+  function setChineseScript(scriptCode) {
+    state.zhScript = scriptCode;
+    localStorage.setItem("hc_zh_script", scriptCode);
+    if (state.langA.startsWith("zh")) state.langA = scriptCode;
+    if (state.langB.startsWith("zh")) state.langB = scriptCode;
+    localStorage.setItem("hc_lang_a", state.langA);
+    localStorage.setItem("hc_lang_b", state.langB);
+    syncUI();
+    if (state.screen === "subtitle" && (el.subInputA.value.trim() || el.subInputB.value.trim())) {
+      triggerSubtitleTranslate(state.subActiveSide);
+    }
+  }
+
+  // ========================================================================
+  // EVENT LISTENERS
+  // ========================================================================
+  function bindEvents() {
+    el.selA.addEventListener("change", () => {
+      if (fam(el.selA.value) === fam(state.langB)) {
+        state.langB = state.langA;
+      }
+      state.langA = el.selA.value;
+      localStorage.setItem("hc_lang_a", state.langA);
+      localStorage.setItem("hc_lang_b", state.langB);
+      syncUI();
+      if (state.screen === "subtitle") triggerSubtitleTranslate("A");
+    });
+
+    el.selB.addEventListener("change", () => {
+      if (fam(el.selB.value) === fam(state.langA)) {
+        state.langA = state.langB;
+      }
+      state.langB = el.selB.value;
+      localStorage.setItem("hc_lang_a", state.langA);
+      localStorage.setItem("hc_lang_b", state.langB);
+      syncUI();
+      if (state.screen === "subtitle") triggerSubtitleTranslate("B");
+    });
+
+    el.btnHomeSwap.addEventListener("click", swapLanguages);
+    el.btnCompactSwap.addEventListener("click", swapLanguages);
+
+    el.btnCodeLeft.addEventListener("click", () => {
+      state.listenSide = "B";
+      if (state.micShouldRun && !state.isPaused) startMicrophone();
+      else syncUI();
+      showToast(`Ưu tiên nghe ${LANGS[state.langB].shortName}`);
+    });
+
+    el.btnCodeRight.addEventListener("click", () => {
+      state.listenSide = "A";
+      if (state.micShouldRun && !state.isPaused) startMicrophone();
+      else syncUI();
+      showToast(`Ưu tiên nghe ${LANGS[state.langA].shortName}`);
+    });
+
+    el.btnSparkle.addEventListener("click", () => {
+      state.showPinyin = !state.showPinyin;
+      localStorage.setItem("hc_pinyin", String(state.showPinyin));
+      syncUI();
+      showToast(state.showPinyin ? "Đã bật phiên âm Pinyin" : "Đã ẩn phiên âm Pinyin");
+    });
+
+    // Launch buttons
+    el.btnStartMic.addEventListener("click", () => enterLiveSession(true));
+    el.btnStartKeyboard.addEventListener("click", () => enterLiveSession(false));
+
+    el.btnDemoViZh.addEventListener("click", () => {
+      loadSampleConversation(state.zhScript, "vi", [
+        { text: "Xin chào bạn, khỏe không?", time: "00:00" },
+        { text: "Ờ, ngày mai bạn có bận gì không?", time: "00:04" },
+        { text: "你是哪个人?", time: "00:08" }
+      ]);
+    });
+
+    el.btnDemoViEn.addEventListener("click", () => {
+      loadSampleConversation("en", "vi", [
+        { text: "Xin chào, ngày mai chúng ta họp lúc 9 giờ sáng nhé!", time: "00:00" },
+        { text: "Sounds great! Could you send me the agenda before Friday?", time: "00:05" },
+        { text: "Chắc chắn rồi, tôi sẽ gửi ngay chiều nay.", time: "00:09" }
+      ]);
+    });
+
+    // Bottom Navigation Tabs (Dịch | Phụ đề)
+    el.tabDich.addEventListener("click", () => {
+      state.screen = state.utterances.length ? "stream" : "home";
+      syncUI();
+    });
+
+    el.tabPhude.addEventListener("click", () => {
+      stopMicrophoneInstance();
+      state.micShouldRun = false;
+      state.screen = "subtitle";
+      syncUI();
+    });
+
+    // Active Stream Dock Controls
+    el.quickComposer.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = el.quickInput.value.trim();
+      if (!val) return;
+      el.quickInput.value = "";
+      addUtterance(val);
+    });
+
+    el.btnDockMute.addEventListener("click", () => {
+      state.autoSpeak = !state.autoSpeak;
+      syncUI();
+      showToast(state.autoSpeak ? "Tự động đọc bản dịch: Bật" : "Tự động đọc bản dịch: Tắt");
+    });
+
+    el.btnDockPause.addEventListener("click", () => {
+      state.isPaused = !state.isPaused;
+      if (state.isPaused) {
+        stopMicrophoneInstance();
+      } else if (state.micShouldRun) {
+        startMicrophone();
+      }
+      syncUI();
+    });
+
+    el.btnDockStop.addEventListener("click", stopLiveSession);
+
+    el.btnToggleKeyboard.addEventListener("click", () => {
+      state.showKeyboard = !state.showKeyboard;
+      syncUI();
+      if (state.showKeyboard) el.quickInput.focus();
+    });
+
+    // Subtitle editors
+    el.subInputA.addEventListener("input", () => triggerSubtitleTranslate("A"));
+    el.subInputB.addEventListener("input", () => triggerSubtitleTranslate("B"));
+    el.btnSubSpeakA.addEventListener("click", () => speakText(el.subInputA.value, state.langA));
+    el.btnSubSpeakB.addEventListener("click", () => speakText(el.subInputB.value, state.langB));
+    el.btnSubCopyA.addEventListener("click", () => copyText(el.subInputA.value));
+    el.btnSubCopyB.addEventListener("click", () => copyText(el.subInputB.value));
+    el.btnSubClear.addEventListener("click", () => {
+      el.subInputA.value = "";
+      el.subInputB.value = "";
+      el.subPinyinA.hidden = true;
+      el.subPinyinB.hidden = true;
+    });
+
+    // Menu Sheet
+    el.btnMenu.addEventListener("click", () => { el.menuBackdrop.hidden = false; });
+    el.btnCloseMenu.addEventListener("click", () => { el.menuBackdrop.hidden = true; });
+    el.menuBackdrop.addEventListener("click", (e) => {
+      if (e.target === el.menuBackdrop) el.menuBackdrop.hidden = true;
+    });
+
+    document.querySelectorAll(".quick-pair-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const a = btn.dataset.a.startsWith("zh") ? state.zhScript : btn.dataset.a;
+        const b = btn.dataset.b.startsWith("zh") ? state.zhScript : btn.dataset.b;
+        state.langB = a;
+        state.langA = b;
+        localStorage.setItem("hc_lang_a", state.langA);
+        localStorage.setItem("hc_lang_b", state.langB);
+        el.menuBackdrop.hidden = true;
+        syncUI();
+        showToast(`Đã chọn ${LANGS[a].code} ⇄ ${LANGS[b].code}`);
+      });
+    });
+
+    el.btnMenuSample.addEventListener("click", () => {
+      el.menuBackdrop.hidden = true;
+      el.btnDemoViZh.click();
+    });
+
+    el.btnMenuCopyAll.addEventListener("click", () => {
+      el.menuBackdrop.hidden = true;
+      if (!state.utterances.length) {
+        showToast("Chưa có hội thoại nào để sao chép");
+        return;
+      }
+      const full = state.utterances
+        .map((u) => `[Người nói ${u.speaker} • ${u.time}]\n${u.original}\n${u.translated}`)
+        .join("\n\n");
+      copyText(full);
+    });
+
+    el.btnMenuClearAll.addEventListener("click", () => {
+      el.menuBackdrop.hidden = true;
+      state.utterances = [];
+      state.sessionStartedAt = 0;
+      el.utteranceList.innerHTML = "";
+      showToast("Đã xóa hội thoại");
+    });
+
+    // Settings Sheet
+    el.btnSettings.addEventListener("click", () => { el.settingsBackdrop.hidden = false; });
+    el.btnCloseSettings.addEventListener("click", () => { el.settingsBackdrop.hidden = true; });
+    el.settingsBackdrop.addEventListener("click", (e) => {
+      if (e.target === el.settingsBackdrop) el.settingsBackdrop.hidden = true;
+    });
+
+    el.setPyOn.addEventListener("click", () => { state.showPinyin = true; localStorage.setItem("hc_pinyin", "true"); syncUI(); });
+    el.setPyOff.addEventListener("click", () => { state.showPinyin = false; localStorage.setItem("hc_pinyin", "false"); syncUI(); });
+    el.setZhHans.addEventListener("click", () => setChineseScript("zh-Hans"));
+    el.setZhHant.addEventListener("click", () => setChineseScript("zh-Hant"));
+    el.setFontNormal.addEventListener("click", () => { state.largeFont = false; localStorage.setItem("hc_font", "normal"); syncUI(); });
+    el.setFontLarge.addEventListener("click", () => { state.largeFont = true; localStorage.setItem("hc_font", "large"); syncUI(); });
+    el.setThemeLight.addEventListener("click", () => { state.theme = "light"; localStorage.setItem("hc_theme", "light"); syncUI(); });
+    el.setThemeDark.addEventListener("click", () => { state.theme = "dark"; localStorage.setItem("hc_theme", "dark"); syncUI(); });
+  }
+
+  function init() {
+    if (fam(state.langA) === fam(state.langB)) {
+      state.langA = "zh-Hans";
+      state.langB = "vi";
+    }
+    bindEvents();
+    syncUI();
+  }
+
+  init();
+})();
+
+</script>
+</body>
+</html>
